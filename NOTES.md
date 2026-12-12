@@ -149,3 +149,12 @@ my prompts, places where I corrected the assistant, and bugs we hit.
   listening on port 8000.
 - **How we fixed it:** ran the demo on `--port 8001` (we left the other program alone) and
   added a note to the README to pick another port if 8000 is busy.
+
+### Bug 5 - demo.bat did not wait 5 seconds
+- **What went wrong:** `timeout /t 5 /nobreak >nul` in `task4/demo.bat` printed
+  `ERROR: Input redirection is not supported` and returned at once, so the event was still
+  `pending` with 0 attempts when the script showed it.
+- **How we found it:** by running `demo.bat` from a non-interactive shell (no console
+  window) and reading its output.
+- **How we fixed it:** replaced it with `ping -n 6 127.0.0.1 >nul`, which waits about
+  5 seconds in any window. Also saved the file with Windows (CRLF) line endings.
