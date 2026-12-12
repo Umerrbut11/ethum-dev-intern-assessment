@@ -50,3 +50,29 @@ python -c "from rate_limiter import rejected; print(rejected([1,1,1,2,3,4,5,6], 
 to a shared store like Redis. Keep one sorted set per client (`ZADD` the timestamp,
 `ZREMRANGEBYSCORE` to drop old ones, `ZCARD` to count), and run those steps in one Lua
 script or `MULTI` transaction so two servers can't both accept the last free slot.
+
+## Task 3 - Contact data pipeline (`task3/`)
+
+`pipeline.py` cleans `contacts.csv`: trims spaces, lowercases emails, puts names in
+Title Case, rejects rows with a missing/invalid email or date, and merges duplicates by
+email (newest row wins, empty fields filled from older rows). It writes `clean.csv` and
+`rejected.csv` to the current folder.
+
+Run it:
+
+```
+cd task3
+python pipeline.py contacts.csv
+```
+
+Run the tests:
+
+```
+python -m pytest task3
+```
+
+**For a 5 GB file:** it already reads one row at a time, and only keeps an email -> row
+dict in memory, which is fine while the number of unique emails fits in RAM. If it
+doesn't, put each row into SQLite (email as the primary key, merging on conflict), or
+external-sort the file by email so duplicates sit next to each other and can be merged
+and written out while streaming.
