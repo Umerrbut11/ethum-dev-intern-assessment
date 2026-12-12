@@ -18,7 +18,7 @@ python -m pytest
 ## Setup
 
 ```
-pip install pytest
+pip install -r task4/requirements.txt
 ```
 
 ## Task 1 - Hidden word (`task1/`)
