@@ -91,12 +91,17 @@ def deliver(event):
     except httpx.HTTPError as e:  # timeout, no network, ...
         error = f"{type(e).__name__}: {e}"
 
+    tag = f"{event['id']} attempt {attempts}/{MAX_ATTEMPTS} ->"
     if error is None:
         status, next_at = "delivered", None
+        print(tag, "delivered")
     elif attempts >= MAX_ATTEMPTS:
         status, next_at = "failed", None
+        print(tag, error + ", giving up")
     else:
-        status, next_at = "pending", time.time() + backoff(attempts)
+        wait = backoff(attempts)
+        status, next_at = "pending", time.time() + wait
+        print(tag, f"{error}, retry in {wait:.1f}s")
 
     with connect() as conn:
         conn.execute(
