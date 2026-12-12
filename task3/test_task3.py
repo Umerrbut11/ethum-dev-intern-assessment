@@ -72,13 +72,14 @@ def test_run_on_given_file():
 def test_malformed_rows_do_not_crash(tmp_path):
     path = tmp_path / "bad.csv"
     path.write_text("id,full_name,email,company,updated_at\n"
-                    "1,Ann Lee,ann@x.com\n"                          # too few columns
-                    "2,Bob,bob@x.com,X,2026-01-01,extra\n"           # too many columns
-                    "\n"                                             # blank line
-                    "3,Cat Ng,cat@x.com,X,2026-01-01\n")
+                    "1,Ann Lee\n"                                    # too few: no email
+                    "2,Ann Lee,ann@x.com\n"                          # too few: no date
+                    "3,Bob,bob@x.com,X,2026-01-01,extra\n"           # too many: extra is cut
+                    "\n")                                            # blank line
     clean, rejected = run(str(path))
-    assert rejected == [("1", "malformed_row"), ("2", "malformed_row")]
-    assert clean == [["Cat Ng", "cat@x.com", "x.com", "X", "2026-01-01"]]
+    # reasons are always one of the 3 allowed values
+    assert rejected == [("1", "missing_email"), ("2", "invalid_date")]
+    assert clean == [["Bob", "bob@x.com", "x.com", "X", "2026-01-01"]]
 
 
 def test_cli_writes_both_files(tmp_path, monkeypatch):

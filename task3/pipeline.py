@@ -52,10 +52,8 @@ def run(path):
         for fields in reader:
             if not fields:  # blank line
                 continue
-            if len(fields) != len(COLUMNS):  # wrong number of columns: can't trust it
-                rejected.append((fields[0].strip(), "malformed_row"))
-                continue
-
+            # wrong number of columns: pad short rows with "", cut long rows to 5
+            fields = (fields + [""] * len(COLUMNS))[:len(COLUMNS)]
             row = normalize(dict(zip(COLUMNS, fields)))
             reason = check(row)
             if reason:

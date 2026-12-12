@@ -67,12 +67,20 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > Expected result for this file: rejected = 2 invalid_email, 7 invalid_email, 9 invalid_date, 10 missing_email. clean = 3 rows: John Smith / john.smith@acme.com / Acme Inc / 2026-11-20; Ali Raza / ali.raza@initech.co / Initech LLC / 2026-12-01; Maria Lopez / maria@umbrella.org / Umbrella Corp / 2026-11-05.
 > Use only the standard library (csv, re, datetime, sys). At least 6 pytest tests covering normalization, validation and merge logic. Keep it short and simple. Commit tests and code separately, push after each commit, log any bug in NOTES.md. Add to README how to run it and 2-3 lines on how the design would change for a 5 GB file (stream rows instead of loading all, keep only an email->row dict or use SQLite/external sort for dedup).
 
+### Prompt 8 - Task 3 fixes
+> Fix 2 problems in task3/pipeline.py (keep it short):
+> 1. The assessment says reason must be ONE OF missing_email, invalid_email, invalid_date, but we output "malformed_row". Instead: if a row has fewer columns, pad it with empty strings; if it has more, keep only the first 5. Then validate it normally, so the reason is always one of the 3 allowed values.
+> 2. A file containing a non-UTF-8 byte crashes with UnicodeDecodeError, but the pipeline must never crash. Open the file with errors="replace".
+> Add a test for each (short row -> missing_email or invalid_date; a file with a bad byte doesn't crash). Log BOTH as bugs in NOTES.md: found by testing malformed input against the assessment's rules; how we fixed it. Commit + push after each fix.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
   no classes or extras, a comment on each important line.
 - After Task 1, I corrected the commit author (Prompt 4) and asked for a push after every
   commit, bug logging, and a requirements check before finishing a task (Prompt 5).
+- In Task 3, the assistant invented a 4th reject reason `malformed_row`; I told it to use
+  only the 3 allowed reasons and also to handle non-UTF-8 bytes (Prompt 8).
 
 ## Bugs
 
@@ -84,3 +92,12 @@ my prompts, places where I corrected the assistant, and bugs we hit.
   (`224769948+Umerrbut11@users.noreply.github.com`), then rewrote the commits' author with
   `git rebase 46fcc8f --exec "git commit --amend --no-edit --author=..."`. The commits were
   not pushed yet, so a normal `git push` worked (no force push needed).
+
+### Bug 2 - Task 3 rejected malformed rows with a reason that isn't allowed
+- **What went wrong:** rows with the wrong number of columns were rejected with reason
+  `malformed_row`, but the assessment says the reason must be one of `missing_email`,
+  `invalid_email`, `invalid_date`.
+- **How we found it:** by testing malformed input against the assessment's rules.
+- **How we fixed it:** short rows are padded with empty strings and long rows are cut to
+  5 columns, then the row is validated normally (e.g. a row with no email column gets
+  `missing_email`, one with no date gets `invalid_date`). Test: `test_malformed_rows_do_not_crash`.
