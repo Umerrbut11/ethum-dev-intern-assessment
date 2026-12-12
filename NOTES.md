@@ -52,6 +52,21 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > rejected_per_client([("a",1),("b",1),("a",2),("a",3),("b",3),("a",7)], N=2, W=5) -> [3]
 > Up to 10^5 requests and 10^4 clients. Must be O(n) overall (no rescanning history per request) - use a deque of accepted timestamps per client. At least 6 pytest tests incl. edge cases (empty list, N=0, same timestamps, window edge exactly t-W). Keep it short and simple. Commit tests and solution separately. Also add 2-3 lines to README on how to make this work across multiple servers (e.g. shared Redis counter/sorted set per client).
 
+### Prompt 7 - Task 3
+> Task 3 (task3/): Messy contact data pipeline.
+> First save this exactly as task3/contacts.csv: (the 10-row CSV now in `task3/contacts.csv`)
+> Write a CLI: python pipeline.py contacts.csv that writes two files:
+> - clean.csv with columns full_name, email, domain, company, updated_at
+> - rejected.csv with columns id, reason, where reason is one of missing_email, invalid_email, invalid_date
+> Rules:
+> - Trim whitespace everywhere. Lowercase emails. Names in Title Case.
+> - Reject rows with a missing or invalid email, or an invalid date (YYYY-MM-DD).
+> - Deduplicate by email. When merging duplicates, the most recent row (by updated_at) wins field by field, but an empty field in the newer row is filled from the older row.
+> - domain = the part of the email after the @.
+> - Must not crash on a malformed row (wrong number of columns etc.): reject it and carry on.
+> Expected result for this file: rejected = 2 invalid_email, 7 invalid_email, 9 invalid_date, 10 missing_email. clean = 3 rows: John Smith / john.smith@acme.com / Acme Inc / 2026-11-20; Ali Raza / ali.raza@initech.co / Initech LLC / 2026-12-01; Maria Lopez / maria@umbrella.org / Umbrella Corp / 2026-11-05.
+> Use only the standard library (csv, re, datetime, sys). At least 6 pytest tests covering normalization, validation and merge logic. Keep it short and simple. Commit tests and code separately, push after each commit, log any bug in NOTES.md. Add to README how to run it and 2-3 lines on how the design would change for a 5 GB file (stream rows instead of loading all, keep only an email->row dict or use SQLite/external sort for dedup).
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
