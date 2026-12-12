@@ -43,6 +43,15 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > 3. Before saying a task is done, check it against every requirement of that task in the assessment and tell me which ones are met.
 > First bug to log: git commits were made with author email "your@email.com" because git user.email was never set; found it by checking the commit log; fixed by setting user.email to my GitHub noreply address for all future commits; the first 4 commits keep the old email because they were already pushed.
 
+### Prompt 6 - Task 2
+> Task 2 (task2/): API rate limiter.
+> Part A: rejected(timestamps, N, W). timestamps are seconds, sorted, non-decreasing. A request at time t is accepted if fewer than N requests were ACCEPTED in the window (t - W, t]. Otherwise it is rejected, and rejected requests do not count toward the limit. Return the indices of rejected requests.
+> rejected([1,1,1,2,3,4,5,6], N=3, W=3) -> [3, 4]
+> rejected([10,11,12,13,14,20], N=2, W=5) -> [2, 3, 4]
+> Part B: rejected_per_client(requests, N, W) where requests is a list of (client_id, timestamp), sorted by timestamp. The limit applies per client.
+> rejected_per_client([("a",1),("b",1),("a",2),("a",3),("b",3),("a",7)], N=2, W=5) -> [3]
+> Up to 10^5 requests and 10^4 clients. Must be O(n) overall (no rescanning history per request) - use a deque of accepted timestamps per client. At least 6 pytest tests incl. edge cases (empty list, N=0, same timestamps, window edge exactly t-W). Keep it short and simple. Commit tests and solution separately. Also add 2-3 lines to README on how to make this work across multiple servers (e.g. shared Redis counter/sorted set per client).
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
