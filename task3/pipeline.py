@@ -46,7 +46,7 @@ def run(path):
     by_email = {}  # email -> merged row (a dict keeps the order emails were first seen)
     rejected = []  # (id, reason)
 
-    # errors="replace": a bad (non-UTF-8) byte becomes "?" instead of crashing
+    # errors="replace": a bad (non-UTF-8) byte becomes the "replacement character" instead of crashing
     with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
         reader = csv.reader(f)
         next(reader, None)  # skip the header line
