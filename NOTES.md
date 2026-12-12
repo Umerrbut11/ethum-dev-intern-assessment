@@ -30,14 +30,33 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > Examples: ["P>E","E>R","R>U"] -> "PERU", ["I>N","A>I","P>A","S>P"] -> "SPAIN", ["U>N","G>A","R>Y","H>U","N>G","A>R"] -> "HUNGARY", ["A>B","B>A"] -> "IMPOSSIBLE" (cycle), ["A>B","A>C"] -> "IMPOSSIBLE" (A has two successors), ["A>B","C>D"] -> "IMPOSSIBLE" (two separate words), ["A>B","A>B"] -> "AB" (duplicates allowed)
 > Up to 26 letters, up to 10,000 rules. Must be O(n). Hidden test cases will be run, so handle edge cases (empty list, malformed rule, a letter with two predecessors). Write at least 8 pytest tests. Keep it short and simple. Commit tests and solution separately.
 
+### Prompt 4 - fix commit author
+> git config user.name "Umer Butt"
+> git config user.email "224769948+Umerrbut11@users.noreply.github.com"
+> git rebase 46fcc8f --exec "git commit --amend --no-edit --author=\"Umer Butt <224769948+Umerrbut11@users.noreply.github.com>\""
+> git push
+
+### Prompt 5 - workflow rules
+> From now on, for every step:
+> 1. Make a small commit with a clear message, then immediately run git push. Never batch many changes into one push.
+> 2. Whenever we hit ANY bug or mistake (failing test, wrong output, setup problem), log it in NOTES.md under "Bugs": what went wrong, how we found it, and how we fixed it. Commit and push that too.
+> 3. Before saying a task is done, check it against every requirement of that task in the assessment and tell me which ones are met.
+> First bug to log: git commits were made with author email "your@email.com" because git user.email was never set; found it by checking the commit log; fixed by setting user.email to my GitHub noreply address and amending the commits' author.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
   no classes or extras, a comment on each important line.
-- After Task 1, the commits had a placeholder author email (`your@email.com`). I gave the
-  assistant commands to set my real GitHub noreply email in the repo's git config, rewrite
-  the 4 unpushed commits with `git rebase --exec "git commit --amend ..."`, and push.
+- After Task 1, I corrected the commit author (Prompt 4) and asked for a push after every
+  commit, bug logging, and a requirements check before finishing a task (Prompt 5).
 
 ## Bugs
 
-(none yet)
+### Bug 1 - wrong commit author email
+- **What went wrong:** the first 4 commits were made with author email `your@email.com`,
+  because git `user.email` was never set to my real address.
+- **How we found it:** by checking the commit log (`git log`).
+- **How we fixed it:** set `user.email` to my GitHub noreply address
+  (`224769948+Umerrbut11@users.noreply.github.com`), then rewrote the commits' author with
+  `git rebase 46fcc8f --exec "git commit --amend --no-edit --author=..."`. The commits were
+  not pushed yet, so a normal `git push` worked (no force push needed).
