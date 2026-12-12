@@ -127,3 +127,13 @@ my prompts, places where I corrected the assistant, and bugs we hit.
   test `test_bad_byte_does_not_crash` failed with `UnicodeDecodeError` before the fix.
 - **How we fixed it:** open the file with `errors="replace"`, so a bad byte becomes the
   replacement character `�` and the row is processed normally.
+
+### Bug 4 - Task 4 demo server could not start on port 8000
+- **What went wrong:** `uvicorn main:app --port 8000` exited with
+  `[Errno 10048] error while attempting to bind on address ('127.0.0.1', 8000)`, and the
+  `curl.exe` calls got `404` answers from a different program that was already using port 8000.
+- **How we found it:** while running the live demo the 404 replies looked nothing like our
+  API, so we read the uvicorn log and checked `netstat -ano`, which showed another process
+  listening on port 8000.
+- **How we fixed it:** ran the demo on `--port 8001` (we left the other program alone) and
+  added a note to the README to pick another port if 8000 is busy.

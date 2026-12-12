@@ -97,6 +97,9 @@ pip install -r requirements.txt
 python -m uvicorn main:app --port 8000
 ```
 
+If port 8000 is already used by another program (`error while attempting to bind`),
+use another port, e.g. `--port 8001`, and the same port in the commands below.
+
 In a second window (Windows; `event.json` is in `task4/`):
 
 ```
