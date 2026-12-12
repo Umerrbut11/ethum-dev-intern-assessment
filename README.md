@@ -8,14 +8,19 @@ Each task is in its own folder. See `NOTES.md` for how the work was done.
 Run from the repo root (in **cmd**; in Windows PowerShell 5.1 use `;` instead of `&&`):
 
 ```
-python task1\hidden_word.py
-python task2\rate_limiter.py
-cd task3 && python pipeline.py contacts.csv
-cd task4 && python -m uvicorn main:app --port 8001   (then in a 2nd window: task4\demo.bat)
+python task1/hidden_word.py
+python task2/rate_limiter.py
+cd task3 && python pipeline.py contacts.csv && cd ..
+cd task4 && python -m uvicorn main:app --port 8001 && cd ..
 python -m pytest
 ```
 
+For Task 4, while the server runs, in a 2nd window from the repo root (Windows):
+`cd task4 && demo.bat && cd ..`
+
 ## Setup
+
+Requires Python 3.10+.
 
 ```
 pip install -r task4/requirements.txt
@@ -106,20 +111,23 @@ Install and run:
 ```
 cd task4
 pip install -r requirements.txt
-python -m uvicorn main:app --port 8000
+python -m uvicorn main:app --port 8001
 ```
 
-If port 8000 is already used by another program (`error while attempting to bind`),
-use another port, e.g. `--port 8001`, and the same port in the commands below.
+8001 is used so it doesn't clash with other apps on 8000; any free port works.
 
-In a second window (Windows; `event.json` is in `task4/`):
+The server window prints one line per delivery attempt, e.g.
+`evt_123 attempt 1/5 -> HTTP 500, retry in 1.6s`, so you can watch retries happen.
+
+In a second window, `demo.bat` runs the whole demo (Windows only). Or run the commands
+yourself (`event.json` is in `task4/`; on Mac/Linux type `curl` instead of `curl.exe`):
 
 ```
 cd task4
-curl.exe -i -X POST http://127.0.0.1:8000/events -H "Content-Type: application/json" --data "@event.json"
-curl.exe -i -X POST http://127.0.0.1:8000/events -H "Content-Type: application/json" --data "@event.json"
-curl.exe http://127.0.0.1:8000/events/evt_123
-curl.exe http://127.0.0.1:8000/stats
+curl.exe -i -X POST http://127.0.0.1:8001/events -H "Content-Type: application/json" --data "@event.json"
+curl.exe -i -X POST http://127.0.0.1:8001/events -H "Content-Type: application/json" --data "@event.json"
+curl.exe http://127.0.0.1:8001/events/evt_123
+curl.exe http://127.0.0.1:8001/stats
 ```
 
 The first POST answers `202 {"id":"evt_123","duplicate":false}`, the second (duplicate)
