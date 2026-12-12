@@ -73,6 +73,23 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > 2. A file containing a non-UTF-8 byte crashes with UnicodeDecodeError, but the pipeline must never crash. Open the file with errors="replace".
 > Add a test for each (short row -> missing_email or invalid_date; a file with a bad byte doesn't crash). Log BOTH as bugs in NOTES.md: found by testing malformed input against the assessment's rules; how we fixed it. Commit + push after each fix.
 
+### Prompt 9 - Task 4
+> Task 4 (task4/): Webhook ingestion service. FastAPI + SQLite (use Python's built-in sqlite3, no ORM). Keep it short and simple, ideally main.py + test file + requirements.txt.
+> Endpoints:
+> - POST /events  body: {"id": "evt_123", "type": "lead.created", "payload": {...}}
+> - GET /events/{id}  returns the event with status and attempt count (404 if unknown)
+> - GET /stats  returns counts by status: pending, delivered, failed
+> Requirements:
+> - Validation: bad body -> clear 4xx error (Pydantic model: id and type non-empty strings, payload an object).
+> - Idempotency: same id twice is stored only once and the response says it was a duplicate. Must also hold when two identical requests arrive at the same time -> rely on the id PRIMARY KEY + INSERT OR IGNORE, not a check-then-insert.
+> - POST must return quickly (202) and must NOT wait for forwarding.
+> - A background worker (started with the app) forwards accepted events to https://httpbin.org/status/200,500,503 using httpx.
+> - On failure, retry with exponential backoff + jitter, up to 5 attempts, then mark failed. Store attempts and last_error in the table (also a next_attempt_at column).
+> - If the service restarts, pending events must still get processed (the worker reads pending rows from the DB on startup).
+> - Tests (pytest + FastAPI TestClient): at least one for idempotency (incl. two requests at the same time using threads) and one for the retry logic with the HTTP call mocked (always failing -> failed after 5 attempts; fail then succeed -> delivered). Make backoff delays tiny in tests.
+> - README: how to install (pip install -r requirements.txt) and run (uvicorn), example commands for Windows (curl.exe) to send an event, send a duplicate, check /events/{id} and /stats, plus 3 things I'd change before production.
+> Work in small steps: commit + push after each step, log any bug in NOTES.md. After it's done, run the server once and show me that an event goes from pending to delivered or failed with attempts counted.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
