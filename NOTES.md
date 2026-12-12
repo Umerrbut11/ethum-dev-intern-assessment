@@ -105,6 +105,9 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 ### Prompt 11 - setup command
 > In README Setup, replace "pip install pytest" with "pip install -r task4/requirements.txt" (it installs everything: pytest, fastapi, uvicorn, httpx). Commit + push.
 
+### Prompt 12 - show retries in the server window
+> In task4/main.py deliver(), print one short line per attempt, e.g. "evt_123 attempt 2/5 -> HTTP 500, retry in 2.4s" or "evt_123 attempt 3/5 -> delivered", so retries are visible in the server window. Commit + push.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
