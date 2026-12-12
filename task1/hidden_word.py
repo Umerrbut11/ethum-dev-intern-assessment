@@ -35,3 +35,18 @@ def solution(rules):
     if len(word) != len(letters):
         return "IMPOSSIBLE"
     return word
+
+
+if __name__ == "__main__":
+    # the examples from the assessment
+    examples = [
+        ["P>E", "E>R", "R>U"],
+        ["I>N", "A>I", "P>A", "S>P"],
+        ["U>N", "G>A", "R>Y", "H>U", "N>G", "A>R"],
+        ["A>B", "B>A"],
+        ["A>B", "A>C"],
+        ["A>B", "C>D"],
+        ["A>B", "A>B"],
+    ]
+    for rules in examples:
+        print(rules, "->", solution(rules))

@@ -90,6 +90,18 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > - README: how to install (pip install -r requirements.txt) and run (uvicorn), example commands for Windows (curl.exe) to send an event, send a duplicate, check /events/{id} and /stats, plus 3 things I'd change before production.
 > Work in small steps: commit + push after each step, log any bug in NOTES.md. After it's done, run the server once and show me that an event goes from pending to delivered or failed with attempts counted.
 
+### Prompt 10 - one-command demos
+> Make every task runnable with ONE simple command, for the live demo. Keep it short:
+> 1. task1/hidden_word.py and task2/rate_limiter.py: add an `if __name__ == "__main__":` block that prints the examples from the assessment with their results (e.g. ["P>E","E>R","R>U"] -> PERU).
+> 2. task4: add demo.bat that sends the event twice, waits 5 seconds, then shows /events/evt_123 and /stats (server on port 8001).
+> 3. Root README: a short "Quick demo" section at the top with just these commands:
+>    python task1\hidden_word.py
+>    python task2\rate_limiter.py
+>    cd task3 && python pipeline.py contacts.csv
+>    cd task4 && python -m uvicorn main:app --port 8001   (then in a 2nd window: task4\demo.bat)
+>    python -m pytest
+> Commit + push after each step.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
