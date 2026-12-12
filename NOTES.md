@@ -34,6 +34,9 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
   no classes or extras, a comment on each important line.
+- After Task 1, the commits had a placeholder author email (`your@email.com`). I gave the
+  assistant commands to set my real GitHub noreply email in the repo's git config, rewrite
+  the 4 unpushed commits with `git rebase --exec "git commit --amend ..."`, and push.
 
 ## Bugs
 
