@@ -94,3 +94,13 @@ def test_cli_writes_both_files(tmp_path, monkeypatch):
         rows = list(csv.reader(f))
     assert rows[0] == ["id", "reason"]
     assert len(rows) == 5
+
+
+def test_bad_byte_does_not_crash(tmp_path):
+    path = tmp_path / "bytes.csv"
+    # \xe9 is "e with accent" in Latin-1, which is not valid UTF-8
+    path.write_bytes(b"id,full_name,email,company,updated_at\n"
+                     b"1,Jos\xe9 Ruiz,jose@x.com,X,2026-01-01\n")
+    clean, rejected = run(str(path))
+    assert rejected == []
+    assert len(clean) == 1 and clean[0][1] == "jose@x.com"

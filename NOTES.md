@@ -101,3 +101,12 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 - **How we fixed it:** short rows are padded with empty strings and long rows are cut to
   5 columns, then the row is validated normally (e.g. a row with no email column gets
   `missing_email`, one with no date gets `invalid_date`). Test: `test_malformed_rows_do_not_crash`.
+
+### Bug 3 - Task 3 crashed on a non-UTF-8 byte
+- **What went wrong:** a file containing a byte that isn't valid UTF-8 (e.g. `\xe9` from a
+  Latin-1 file) made `pipeline.py` crash with `UnicodeDecodeError`, but the pipeline must
+  never crash.
+- **How we found it:** by testing malformed input against the assessment's rules; the new
+  test `test_bad_byte_does_not_crash` failed with `UnicodeDecodeError` before the fix.
+- **How we fixed it:** open the file with `errors="replace"`, so a bad byte becomes the
+  replacement character `�` and the row is processed normally.
