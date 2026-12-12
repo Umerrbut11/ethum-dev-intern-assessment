@@ -76,3 +76,52 @@ dict in memory, which is fine while the number of unique emails fits in RAM. If 
 doesn't, put each row into SQLite (email as the primary key, merging on conflict), or
 external-sort the file by email so duplicates sit next to each other and can be merged
 and written out while streaming.
+
+## Task 4 - Webhook ingestion service (`task4/`)
+
+A FastAPI app that stores incoming events in SQLite (`events.db`) and forwards them in
+the background to `https://httpbin.org/status/200,500,503` (which randomly answers 200,
+500 or 503). Failed sends are retried with exponential backoff + jitter, up to 5 attempts.
+
+- `POST /events` - body `{"id": "...", "type": "...", "payload": {...}}`. Answers 202 at
+  once (forwarding happens later), or 200 with `"duplicate": true` if the id was seen
+  before. A bad body gets a 422 with details.
+- `GET /events/{id}` - the event with `status`, `attempts`, `last_error` (404 if unknown).
+- `GET /stats` - counts of `pending`, `delivered`, `failed`.
+
+Install and run:
+
+```
+cd task4
+pip install -r requirements.txt
+python -m uvicorn main:app --port 8000
+```
+
+In a second window (Windows; `event.json` is in `task4/`):
+
+```
+cd task4
+curl.exe -i -X POST http://127.0.0.1:8000/events -H "Content-Type: application/json" --data "@event.json"
+curl.exe -i -X POST http://127.0.0.1:8000/events -H "Content-Type: application/json" --data "@event.json"
+curl.exe http://127.0.0.1:8000/events/evt_123
+curl.exe http://127.0.0.1:8000/stats
+```
+
+The first POST answers `202 {"id":"evt_123","duplicate":false}`, the second (duplicate)
+`200 {"id":"evt_123","duplicate":true}`. Call `/events/evt_123` again after a few seconds
+to see `status` and `attempts` change.
+
+Run the tests (no real HTTP calls; the sender is mocked):
+
+```
+python -m pytest task4
+```
+
+**3 things I'd change before production:**
+1. Use Postgres and a real queue (or several workers that claim rows with
+   `SELECT ... FOR UPDATE SKIP LOCKED`) instead of SQLite and one in-process thread, so
+   it scales past one server and an event is never sent twice at the same time.
+2. Security: check a signature (HMAC) on incoming webhooks, use HTTPS, and limit body size
+   and request rate.
+3. Operations: settings (target URL, retries) from environment variables, structured logs
+   and metrics/alerts, and a way to look at and replay `failed` events.
