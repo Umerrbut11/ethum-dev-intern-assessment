@@ -3,6 +3,18 @@
 ETHUM Dev Intern assessment. Python 3, tests with pytest.
 Each task is in its own folder. See `NOTES.md` for how the work was done.
 
+## Quick demo
+
+Run from the repo root (in **cmd**; in Windows PowerShell 5.1 use `;` instead of `&&`):
+
+```
+python task1\hidden_word.py
+python task2\rate_limiter.py
+cd task3 && python pipeline.py contacts.csv
+cd task4 && python -m uvicorn main:app --port 8001   (then in a 2nd window: task4\demo.bat)
+python -m pytest
+```
+
 ## Setup
 
 ```
