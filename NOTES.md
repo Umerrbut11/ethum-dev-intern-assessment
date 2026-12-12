@@ -108,6 +108,14 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 ### Prompt 12 - show retries in the server window
 > In task4/main.py deliver(), print one short line per attempt, e.g. "evt_123 attempt 2/5 -> HTTP 500, retry in 2.4s" or "evt_123 attempt 3/5 -> delivered", so retries are visible in the server window. Commit + push.
 
+### Prompt 13 - README fixes
+> Fix the README (keep it short):
+> 1. Quick demo: each line must return to the repo root, e.g. "cd task3 && python pipeline.py contacts.csv && cd .." so the lines can be run in order. Use forward slashes (task1/hidden_word.py) so it works on Windows, Mac and Linux.
+> 2. Use port 8001 everywhere (Task 4 section and curl examples), matching demo.bat. Add one line: "8001 is used so it doesn't clash with other apps on 8000; any free port works."
+> 3. In Task 4, add: "The server window prints one line per delivery attempt, e.g. 'evt_123 attempt 1/5 -> HTTP 500, retry in 1.6s', so you can watch retries happen." Also note demo.bat is for Windows; on Mac/Linux use the curl commands shown.
+> 4. Add "Requires Python 3.10+" under Setup.
+> Commit + push.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
