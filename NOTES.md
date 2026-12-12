@@ -41,7 +41,7 @@ my prompts, places where I corrected the assistant, and bugs we hit.
 > 1. Make a small commit with a clear message, then immediately run git push. Never batch many changes into one push.
 > 2. Whenever we hit ANY bug or mistake (failing test, wrong output, setup problem), log it in NOTES.md under "Bugs": what went wrong, how we found it, and how we fixed it. Commit and push that too.
 > 3. Before saying a task is done, check it against every requirement of that task in the assessment and tell me which ones are met.
-> First bug to log: git commits were made with author email "your@email.com" because git user.email was never set; found it by checking the commit log; fixed by setting user.email to my GitHub noreply address and amending the commits' author.
+> First bug to log: git commits were made with author email "your@email.com" because git user.email was never set; found it by checking the commit log; fixed by setting user.email to my GitHub noreply address for all future commits; the first 4 commits keep the old email because they were already pushed.
 
 ## Corrections
 
