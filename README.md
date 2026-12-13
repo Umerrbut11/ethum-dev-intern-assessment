@@ -31,6 +31,8 @@ pip install -r task4/requirements.txt
 `solution(rules)` takes rules like `"P>E"` (P is right before E) and returns
 the hidden word, or `"IMPOSSIBLE"`.
 
+Approach: build next/previous letter maps, start from the only letter with no previous letter, and walk forward; any letter with two next/previous letters, a loop, or a leftover letter means IMPOSSIBLE. O(n).
+
 Run the tests:
 
 ```
@@ -49,6 +51,8 @@ python -c "from hidden_word import solution; print(solution(['P>E', 'E>R', 'R>U'
 `rejected(timestamps, N, W)` returns the indices of requests that go over the limit
 of N accepted requests per W seconds. `rejected_per_client(requests, N, W)` does the
 same with a separate limit for each client.
+
+Approach: keep a deque of accepted timestamps per client; drop times older than t-W, accept if fewer than N remain. Each timestamp is added and removed at most once, so O(n).
 
 Run the tests:
 
