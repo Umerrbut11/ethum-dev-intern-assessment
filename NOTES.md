@@ -125,6 +125,10 @@ Note: I first thought these commits were already pushed; checking showed they we
 > 4. Add "Requires Python 3.10+" under Setup.
 > Commit + push.
 
+### Prompt 14 - doc fixes
+> Small doc fixes in NOTES.md (a note under Prompt 5, rename "Prompt 4" to "Commands I ran", a "How I used AI" section,
+> more Corrections for Prompts 11-13) and one "Approach" line each for Task 1 and Task 2 in the README. Commit + push.
+
 ## Corrections
 
 - After Prompt 1, I added stricter style rules (Prompt 2): shorter, student-style code,
